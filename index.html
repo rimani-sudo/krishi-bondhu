@@ -27,7 +27,6 @@
             cursor: pointer;
             transition: 0.3s;
         }
-        /* রেকর্ডিং চলাকালীন বাটনের রঙ লাল হবে */
         .mic-button.listening {
             background-color: #d9534f;
             animation: pulse 1.5s infinite;
@@ -45,13 +44,16 @@
         }
         #transcript {
             margin-top: 30px;
-            font-size: 20px;
+            font-size: 18px;
             color: #333;
             background: #fff;
             padding: 15px;
             border-radius: 10px;
-            min-height: 50px;
+            min-height: 80px;
             box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            white-space: pre-wrap; /* এটি নতুন লাইন দেখাতে সাহায্য করবে */
+            text-align: left;
+            line-height: 1.5;
         }
     </style>
 </head>
@@ -60,13 +62,8 @@
     <h1>🌾 কৃষি বন্ধু</h1>
     <p>আপনার প্রশ্নটি বাংলায় বলুন, আমরা উত্তর খুঁজে বের করব।</p>
 
-    <!-- মাইক বাটন -->
     <button class="mic-button" id="micBtn">🎤</button>
-
-    <!-- স্টেটাস টেক্সট -->
     <div id="status">বাটনে চাপ দিলে কথা বলা শুরু হবে...</div>
-
-    <!-- এখানে আপনার কথা লেখা হিসেবে দেখা যাবে -->
     <div id="transcript">...</div>
 
     <script>
@@ -74,15 +71,12 @@
         const statusDiv = document.getElementById('status');
         const transcriptDiv = document.getElementById('transcript');
 
-        // ব্রাউজার স্পিচ রেকগনিশন সাপোর্ট করে কি না চেক করা
         const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
         if (SpeechRecognition) {
             const recognition = new SpeechRecognition();
-            
-            // ভাষা বাংলা সেট করা (bn-IN বা bn-BD)
             recognition.lang = 'bn-IN'; 
-            recognition.interimResults = false; // পুরো বাক্য শেষ হলে ফলাফল দেবে
+            recognition.interimResults = false; 
             recognition.maxAlternatives = 1;
 
             micBtn.addEventListener('click', () => {
@@ -93,7 +87,6 @@
                 }
             });
 
-            // যখন রেকর্ডিং শুরু হবে
             recognition.onstart = function() {
                 micBtn.classList.add('listening');
                 statusDiv.innerText = "শুনছি... কথা বলুন!";
@@ -101,43 +94,37 @@
                 transcriptDiv.innerText = "...";
             };
 
-            // যখন কথা বলা শেষ হবে এবং ফলাফল আসবে
-recognition.onresult = function(event) {
-    const speechResult = event.results[0][0].transcript;
-    transcriptDiv.innerText = "আপনি বলেছেন: " + speechResult;
-    statusDiv.innerText = "আপনার কথা রেকর্ড হয়েছে।";
-    statusDiv.style.color = "#2e8b57";
+            recognition.onresult = function(event) {
+                const speechResult = event.results[0][0].transcript;
+                
+                // স্ক্রিনে ইউজারের কথা দেখানো
+                transcriptDiv.innerText = "👤 আপনি বলেছেন: " + speechResult;
+                statusDiv.innerText = "আপনার কথা রেকর্ড হয়েছে।";
+                statusDiv.style.color = "#2e8b57";
 
-    // --- এখান থেকে নতুন কোড শুরু ---
-    let botReply = "দুঃখিত, আমি আপনার প্রশ্নটি বুঝতে পারিনি।";
+                // বটের রিপ্লাই তৈরি করা
+                let botReply = "দুঃখিত, আমি আপনার প্রশ্নটি বুঝতে পারিনি।";
+                if (speechResult.includes("সুবিধা")) {
+                    botReply = "কৃষি আমাদের দেশের অর্থনীতির মূল চালিকাশক্তি। সঠিক চাষাবাদ আমাদের খাদ্য নিরাপত্তা নিশ্চিত করে।";
+                } else if (speechResult.includes("সার") || speechResult.includes("বীজ")) {
+                    botReply = "ভালো ফলনের জন্য সঠিক সময়ে সঠিক সার এবং উন্নত মানের বীজ ব্যবহার করা জরুরি।";
+                }
 
-    // আপনি যদি "সুবিধা" শব্দটি বলেন
-    if (speechResult.includes("সুবিধা")) {
-        botReply = "কৃষি আমাদের দেশের অর্থনীতির মূল চালিকাশক্তি। সঠিক চাষাবাদ আমাদের খাদ্য নিরাপত্তা নিশ্চিত করে।";
-    } 
-    // আপনি যদি "সার" বা "বীজ" শব্দটি বলেন
-    else if (speechResult.includes("সার") || speechResult.includes("বীজ")) {
-        botReply = "ভালো ফলনের জন্য সঠিক সময়ে সঠিক সার এবং উন্নত মানের বীজ ব্যবহার করা জরুরি।";
-    }
+                // স্ক্রিনে বটের উত্তর দেখানো
+                transcriptDiv.innerText += "\n\n🤖 কৃষি বন্ধু: " + botReply;
 
-    // স্ক্রিনে উত্তর দেখানো
-    transcriptDiv.innerText += "\n\n🤖 কৃষি বন্ধু: " + botReply;
+                // মাইকে উত্তর শোনানো
+                const synth = window.speechSynthesis;
+                const utterThis = new SpeechSynthesisUtterance(botReply);
+                utterThis.lang = 'bn-IN'; 
+                synth.speak(utterThis);
+            };
 
-    // মাইকে উত্তর শোনানো (Text-to-Speech)
-    const synth = window.speechSynthesis;
-    const utterThis = new SpeechSynthesisUtterance(botReply);
-    utterThis.lang = 'bn-IN'; // বাংলা ভয়েস
-    synth.speak(utterThis);
-    // --- নতুন কোড শেষ ---
-};
-
-            // কোনো সমস্যা হলে
             recognition.onerror = function(event) {
                 statusDiv.innerText = "দুঃখিত, সমস্যা হয়েছে: " + event.error;
                 micBtn.classList.remove('listening');
             };
 
-            // রেকর্ডিং বন্ধ হলে
             recognition.onend = function() {
                 micBtn.classList.remove('listening');
                 if(statusDiv.innerText === "শুনছি... কথা বলুন!") {
@@ -151,5 +138,4 @@ recognition.onresult = function(event) {
     </script>
 
 </body>
-</html> 
-
+</html>
