@@ -102,12 +102,34 @@
             };
 
             // যখন কথা বলা শেষ হবে এবং ফলাফল আসবে
-            recognition.onresult = function(event) {
-                const speechResult = event.results[0][0].transcript;
-                transcriptDiv.innerText = "আপনি বলেছেন: " + speechResult;
-                statusDiv.innerText = "আপনার কথা রেকর্ড হয়েছে।";
-                statusDiv.style.color = "#2e8b57";
-            };
+recognition.onresult = function(event) {
+    const speechResult = event.results[0][0].transcript;
+    transcriptDiv.innerText = "আপনি বলেছেন: " + speechResult;
+    statusDiv.innerText = "আপনার কথা রেকর্ড হয়েছে।";
+    statusDiv.style.color = "#2e8b57";
+
+    // --- এখান থেকে নতুন কোড শুরু ---
+    let botReply = "দুঃখিত, আমি আপনার প্রশ্নটি বুঝতে পারিনি।";
+
+    // আপনি যদি "সুবিধা" শব্দটি বলেন
+    if (speechResult.includes("সুবিধা")) {
+        botReply = "কৃষি আমাদের দেশের অর্থনীতির মূল চালিকাশক্তি। সঠিক চাষাবাদ আমাদের খাদ্য নিরাপত্তা নিশ্চিত করে।";
+    } 
+    // আপনি যদি "সার" বা "বীজ" শব্দটি বলেন
+    else if (speechResult.includes("সার") || speechResult.includes("বীজ")) {
+        botReply = "ভালো ফলনের জন্য সঠিক সময়ে সঠিক সার এবং উন্নত মানের বীজ ব্যবহার করা জরুরি।";
+    }
+
+    // স্ক্রিনে উত্তর দেখানো
+    transcriptDiv.innerText += "\n\n🤖 কৃষি বন্ধু: " + botReply;
+
+    // মাইকে উত্তর শোনানো (Text-to-Speech)
+    const synth = window.speechSynthesis;
+    const utterThis = new SpeechSynthesisUtterance(botReply);
+    utterThis.lang = 'bn-IN'; // বাংলা ভয়েস
+    synth.speak(utterThis);
+    // --- নতুন কোড শেষ ---
+};
 
             // কোনো সমস্যা হলে
             recognition.onerror = function(event) {
