@@ -1,0 +1,13 @@
+```text
+# OS ফাইল
+.DS_Store
+Thumbs.db
+
+# এডিটর
+.vscode/
+.idea/
+
+# লগ ও টেম্প
+*.log
+*.tmp
+```
