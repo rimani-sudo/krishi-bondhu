@@ -11,7 +11,7 @@
 ## 🚀 কীভাবে চালাবেন
 1. এই রিপোটি ক্লোন করুন:
    ```bash
-   git clone https://github.com/[আপনার-ইউজারনেম]/krishi-bondhu.git
+   git clone https://github.com/rimani-sudo/krishi-bondhu.git
    ```
 2. `index.html` ফাইলটি **Google Chrome** বা **Microsoft Edge** ব্রাউজারে খুলুন।
    > ⚠️ Firefox ও Safari-তে Web Speech API সীমিতভাবে কাজ করে।
