@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>কৃষি বন্ধু</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f8ff;
+            text-align: center;
+            padding: 40px 20px;
+            margin: 0;
+        }
+        h1 { color: #2e8b57; font-size: 28px; }
+        p { color: #555; font-size: 16px; }
+        .mic-button {
+            background-color: #2e8b57;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 120px;
+            height: 120px;
+            font-size: 50px;
+            margin-top: 30px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        /* রেকর্ডিং চলাকালীন বাটনের রঙ লাল হবে */
+        .mic-button.listening {
+            background-color: #d9534f;
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(217, 83, 79, 0.7); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 20px rgba(217, 83, 79, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(217, 83, 79, 0); }
+        }
+        #status {
+            margin-top: 20px;
+            font-size: 18px;
+            color: #d9534f;
+            font-weight: bold;
+        }
+        #transcript {
+            margin-top: 30px;
+            font-size: 20px;
+            color: #333;
+            background: #fff;
+            padding: 15px;
+            border-radius: 10px;
+            min-height: 50px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🌾 কৃষি বন্ধু</h1>
+    <p>আপনার প্রশ্নটি বাংলায় বলুন, আমরা উত্তর খুঁজে বের করব।</p>
+
+    <!-- মাইক বাটন -->
+    <button class="mic-button" id="micBtn">🎤</button>
+
+    <!-- স্টেটাস টেক্সট -->
+    <div id="status">বাটনে চাপ দিলে কথা বলা শুরু হবে...</div>
+
+    <!-- এখানে আপনার কথা লেখা হিসেবে দেখা যাবে -->
+    <div id="transcript">...</div>
+
+    <script>
+        const micBtn = document.getElementById('micBtn');
+        const statusDiv = document.getElementById('status');
+        const transcriptDiv = document.getElementById('transcript');
+
+        // ব্রাউজার স্পিচ রেকগনিশন সাপোর্ট করে কি না চেক করা
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+        if (SpeechRecognition) {
+            const recognition = new SpeechRecognition();
+            
+            // ভাষা বাংলা সেট করা (bn-IN বা bn-BD)
+            recognition.lang = 'bn-IN'; 
+            recognition.interimResults = false; // পুরো বাক্য শেষ হলে ফলাফল দেবে
+            recognition.maxAlternatives = 1;
+
+            micBtn.addEventListener('click', () => {
+                try {
+                    recognition.start();
+                } catch(e) {
+                    recognition.stop();
+                }
+            });
+
+            // যখন রেকর্ডিং শুরু হবে
+            recognition.onstart = function() {
+                micBtn.classList.add('listening');
+                statusDiv.innerText = "শুনছি... কথা বলুন!";
+                statusDiv.style.color = "#d9534f";
+                transcriptDiv.innerText = "...";
+            };
+
+            // যখন কথা বলা শেষ হবে এবং ফলাফল আসবে
+            recognition.onresult = function(event) {
+                const speechResult = event.results[0][0].transcript;
+                transcriptDiv.innerText = "আপনি বলেছেন: " + speechResult;
+                statusDiv.innerText = "আপনার কথা রেকর্ড হয়েছে।";
+                statusDiv.style.color = "#2e8b57";
+            };
+
+            // কোনো সমস্যা হলে
+            recognition.onerror = function(event) {
+                statusDiv.innerText = "দুঃখিত, সমস্যা হয়েছে: " + event.error;
+                micBtn.classList.remove('listening');
+            };
+
+            // রেকর্ডিং বন্ধ হলে
+            recognition.onend = function() {
+                micBtn.classList.remove('listening');
+                if(statusDiv.innerText === "শুনছি... কথা বলুন!") {
+                    statusDiv.innerText = "বাটনে চাপ দিলে কথা বলা শুরু হবে...";
+                }
+            };
+
+        } else {
+            statusDiv.innerText = "আপনার ব্রাউজারটি ভয়েস রেকর্ডিং সাপোর্ট করছে না। গুগল ক্রোম ব্যবহার করুন।";
+        }
+    </script>
+
+</body>
+</html> 
+
